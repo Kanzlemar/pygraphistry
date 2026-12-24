@@ -9067,6 +9067,7 @@ def _compile_connected_optional_match(
                 arm_id=f"optional_arm_{len(optional_arms_meta) + 1}",
                 join_aliases=frozenset(shared_node_aliases),
                 nullable_aliases=frozenset(opt_only_aliases),
+                where_clause=opt_clause.where_clause if hasattr(opt_clause, 'where_clause') else None,
             )
         )
 
