@@ -152,6 +152,27 @@ def test_optional_match_alias_only_projection_null_extends(engine):
 
 
 @pytest.mark.parametrize("engine", ENGINES)
+def test_optional_match_where_two_hop_filters_failing_paths(engine):
+    """Issue #2947: WHERE comparing two nodes inside a two-hop OPTIONAL MATCH must remove failing paths."""
+    import pandas as pd
+    import polars as pl
+    nodes = pd.DataFrame({"id": [1, 2, 3]})
+    edges = pd.DataFrame({"src": [1, 2, 3], "dst": [2, 3, 1]})
+    query = "MATCH (a) OPTIONAL MATCH (a)-[r]->(b)-[s]->(c) WHERE a.id < b.id RETURN a.id AS a, b.id AS b, c.id AS c"
+    
+    # Run via _run helper to handle engine setup
+    df = _run(query, engine, edges=edges)
+    
+    # Expected: (1, 2, 3), (2, 3, 1), (3, null, null)
+    # Sort for comparison
+    recs = _records(df, ordered=False)
+    expected = [
+        {"a": 1, "b": 2, "c": 3},
+        {"a": 2, "b": 3, "c": 1},
+        {"a": 3, "b": None, "c": None}
+    ]
+    _assert_rows(df, expected, ordered=False)
+
 @pytest.mark.parametrize("proj,expected", [
     ("sum(x.v) AS a",
      [{"n": "alice", "a": 300}, {"n": "bob", "a": 0},
