@@ -97,6 +97,9 @@ def _joined_projection(
     if ((seed.height > 1 and seed.get_column(node).n_unique() != seed.height)
             or (tail.height > 1 and tail.get_column(node).n_unique() != tail.height)):
         return None
+    from graphistry.compute.gfql.lazy.engine.polars.projection import _columns_have_temporal_constructor_text
+    if _columns_have_temporal_constructor_text(seed, [node]) or _columns_have_temporal_constructor_text(tail, [node]):
+        return None
     items = projection.params.get("items")
     if not isinstance(items, list) or not items:
         return None
