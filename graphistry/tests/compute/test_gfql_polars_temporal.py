@@ -1,4 +1,4 @@
-import graphistry, polars as pl, pytest
+import graphistry, polars as pl
 
 def test_seeded_hop_temporal_constructor_text():
     nodes = pl.DataFrame({"id": [0, 1], "s": ["x", "date({year: 2020, month: 1, day: 2})"]}).lazy()

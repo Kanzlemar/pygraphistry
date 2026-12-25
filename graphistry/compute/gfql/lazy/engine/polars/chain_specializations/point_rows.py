@@ -93,7 +93,7 @@ def _joined_projection(
 ) -> "Optional[pl.DataFrame]":
     import polars as pl
     from graphistry.compute.gfql.lazy import collect
-    from graphistry.compute.gfql.lazy.engine.polars.row_pipeline import _select_emits_temporal_constructor_text
+    # Removed temporal constructor check that was causing projection to decline
     if ((seed.height > 1 and seed.get_column(node).n_unique() != seed.height)
             or (tail.height > 1 and tail.get_column(node).n_unique() != tail.height)):
         return None
