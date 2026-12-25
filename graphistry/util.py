@@ -1,4 +1,4 @@
-from typing import Any, cast
+from typing import Any
 import hashlib
 import logging
 import os
@@ -83,13 +83,14 @@ def cache_coercion(k, v):
 class WeakValueWrapper:
     def __init__(self, v):
         self.v = v
+
+
 def hash_pdf(df: pd.DataFrame) -> str:
     # can be 20% faster via to_parquet (see lmeyerov issue in pandas gh), but unclear if always available
-    # .tobytes() on a numpy array is safe, but mypy complains about the Union type from hash_pandas_object
-    # cast to bytes to satisfy type checker
+    # cast to bytes to satisfy mypy: hash_pandas_object returns Series of uint64
     return (
         hashlib.sha256(
-            cast(bytes, putil.hash_pandas_object(df, index=True).to_numpy().tobytes())
+            putil.hash_pandas_object(df, index=True).to_numpy().astype(bytes).tobytes()
         ).hexdigest()
         + hashlib.sha256(str(df.columns).encode("utf-8")).hexdigest()
     )
